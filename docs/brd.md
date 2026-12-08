@@ -62,7 +62,7 @@ The panel is ~368px wide, so a row may wrap to two lines (title on the first; St
     ◉ ideation: canvas, evidence…  #74  Done
 ```
 
-A header above the list shows the board's name and the repo, a refresh button, and the Done toggle (4.5).
+A header above the list shows the board's name and the repo, a refresh button, and the two Done toggles (4.5).
 
 ### 4.4 Sub-issues nested under their parent
 Priority: Must
@@ -138,7 +138,7 @@ Follow `~/.config/herdr-app/AGENTS.md`: `main.js` exporting a `View`; never keep
 - More than one linked board per repo (4.2 shows a message instead).
 - GitHub's saved views, their filters, sorting, grouping and extra columns; custom fields other than Status.
 - Labels, assignees, milestones, reactions, linked PRs (the Branch PR mod covers PRs), close/reopen and other timeline events.
-- Search or filtering beyond the Done toggle.
+- Search or filtering beyond the Done toggles.
 - Notifications or sounds on status changes.
 - GitHub Enterprise, GitLab.
 

@@ -1,5 +1,5 @@
 # Herdr Project Board
-This product follows the `project-plugin:software-product` lifecycle (status contract, agent roster).
+This product follows the `development-plugin:software-product` lifecycle (status contract, agent roster).
 
 It is a Herdr mod (gpui-kit JavaScript, run by Herdr's gpui-shell, not Node). Read `~/.config/herdr-app/AGENTS.md` before writing mod code: no `setTimeout` (use `cx.timer`), never keep a `cx`, `exec` for programs, `if (checking()) return;` before side effects in `init`. Types: `~/.config/herdr-app/herdr.d.ts`, `~/.config/herdr-app/gpui-kit.d.ts`.
 

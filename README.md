@@ -6,7 +6,7 @@ A read-only side panel for [Herdr Desktop](https://github.com/herdrdev/herdr-app
 
 An opened issue looks like [docs/preview-detail.png](docs/preview-detail.png). [RECIPE.md](RECIPE.md) describes the mod for herdr.dev/mods.
 
-> **Status:** `v0.1.0`, the first release.
+> **Status:** `v0.2.0`.
 
 ## What it shows
 

@@ -13,7 +13,7 @@ An opened issue looks like [docs/preview-detail.png](docs/preview-detail.png). [
 - **The right board, automatically:** the panel follows the focused terminal's folder, finds its GitHub repo (`upstream`, then the branch's tracking remote, then `origin`) and shows the one Projects (v2) board linked to it.
 - **Board list:** top-level items in the board's order with their state, `#number`, Status pill and sub-issue progress.
 - **Sub-issues** nest under their parent, at any depth.
-- **Done hidden by default**, with a **Show done** toggle.
+- **Done hidden by default**, with two header toggles: **Done items** shows finished top-level items, and **Done sub-issues** shows finished sub-issues under expanded rows. Each is remembered across restarts.
 - **Issue detail:** click a row for its body, sub-issues (with Back to the parent), and one timeline of comments and this board's Status changes, with agent handoff comments highlighted.
 - **Images as links:** images in issues and comments show as **Open image** links that open in your browser, since private repos' images need your GitHub login.
 - **Keeps current:** refreshes every 60 seconds (the `refreshSeconds` block prop, see [Place the panel](#place-the-panel)) and on the refresh button, keeping your place.

@@ -231,8 +231,14 @@ test("T-2: should show indented sub-issues on expand and hide Done top-level row
   assert.ok(text(render()).includes(t.epic));
   assert.ok(!text(render()).includes(t.done), `a Done top-level row shows with Show done off: ${text(render())}`);
 
-  // Expand the epic: its sub-issues show indented, the one on the board with its Status.
+  // Expand the epic. Since story #74 a closed sub-issue is hidden while Done sub-issues is off (the
+  // default) and shows with it on; it is turned on so the closed one is checked for its indent below.
   await chevron(render, t.epic);
+  assert.ok(text(render()).includes(t.story), "the open sub-issue is missing with Done sub-issues off");
+  assert.ok(!text(render()).includes(t.loose), "a closed sub-issue shows under its parent with Done sub-issues off");
+  await press(render, "Done sub-issues");
+
+  // Its sub-issues show indented, the one on the board with its Status.
   let tree = render();
   assert.ok(inset(tree, t.story) > inset(tree, t.epic), `story inset ${inset(tree, t.story)} vs epic ${inset(tree, t.epic)}`);
   assert.ok(inset(tree, t.loose) > inset(tree, t.epic), `loose inset ${inset(tree, t.loose)} vs epic ${inset(tree, t.epic)}`);
@@ -240,17 +246,18 @@ test("T-2: should show indented sub-issues on expand and hide Done top-level row
   const [, storyAt] = inOrder(seq, [t.epic, t.story]);
   const next = seq.indexOf(t.loose) > storyAt ? seq.indexOf(t.loose) : seq.indexOf(t.pr);
   assert.ok(seq.slice(storyAt, next).includes("In Review"), `the sub-issue's Status is not on its row: ${JSON.stringify(seq.slice(storyAt, next))}`);
-  // A closed sub-issue still shows under its parent with Show done off.
-  assert.ok(text(tree).includes(t.loose), "a closed sub-issue is hidden under its parent");
+  // A closed sub-issue shows under its parent with Done sub-issues on, while Done items (was Show done) is off.
+  assert.ok(text(tree).includes(t.loose), "a closed sub-issue is hidden under its parent with Done sub-issues on");
+  assert.ok(!text(tree).includes(t.done), "Done sub-issues on showed the Done top-level item");
 
-  // Show done on: the Done top-level item shows, and the expanded epic stays open.
-  await press(render, "Show done");
+  // Done items (was Show done) on: the Done top-level item shows, and the expanded epic stays open.
+  await press(render, "Done items");
   tree = render();
   assert.ok(text(tree).includes(t.done), `Show done on, the Done item is missing: ${text(tree)}`);
   assert.ok(text(tree).includes(t.story), "Show done collapsed the expanded epic");
 
-  // Show done off again: hidden again.
-  await press(render, "Show done");
+  // Done items off again: hidden again.
+  await press(render, "Done items");
   assert.ok(!text(render()).includes(t.done), "Show done off again, the Done item still shows");
 });
 

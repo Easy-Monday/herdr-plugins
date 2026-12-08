@@ -41,7 +41,9 @@ test("T-1: should filter Done top-level items unless showDone is true", async ()
   assert.deepEqual(keys(visibleRows(tree, { showDone: true, expanded })), ["I_1", "I_2", "I_3", "I_4", "I_41", "I_5"]);
 });
 
-test("T-2: should keep Done sub-issues under a parent when showDone is false", async () => {
+// Story #74 split the setting: done sub-issues now follow `showDoneSub` (its T-1 covers them hidden).
+// This keeps what T-2 verifies: showDone alone never hides a Done sub-issue.
+test("T-2: should keep Done sub-issues under a parent when showDone is false (and done sub-issues are shown)", async () => {
   const { visibleRows } = await board();
   const tree = [
     node("I_1", MOVING, [node("I_11", DONE), node("I_12", MOVING), node("I_13", DONE)]),
@@ -49,6 +51,6 @@ test("T-2: should keep Done sub-issues under a parent when showDone is false", a
   ];
   const expanded = new Set(["I_1"]);
 
-  assert.deepEqual(keys(visibleRows(tree, { showDone: false, expanded })), ["I_1", "I_11", "I_12", "I_13"]);
-  assert.deepEqual(keys(visibleRows(tree, { showDone: true, expanded })), ["I_1", "I_11", "I_12", "I_13", "I_2"]);
+  assert.deepEqual(keys(visibleRows(tree, { showDone: false, showDoneSub: true, expanded })), ["I_1", "I_11", "I_12", "I_13"]);
+  assert.deepEqual(keys(visibleRows(tree, { showDone: true, showDoneSub: true, expanded })), ["I_1", "I_11", "I_12", "I_13", "I_2"]);
 });

@@ -72,7 +72,7 @@ An item with sub-issues has an expand/collapse chevron. Expanded, its sub-issues
 ### 4.5 Hide Done by default
 Priority: Must
 Release: MVP
-Top-level items whose Status is Done are hidden by default. A toggle in the header ("Show done") shows them. Inside an expanded parent, Done sub-issues are always shown, so progress stays visible. The toggle is remembered per mod copy (`localStorage`).
+Done items are hidden by default, with one header toggle per level. "Done items" shows top-level items whose Status is Done. "Done sub-issues" shows done sub-issues under expanded parents: Status Done, or closed for a sub-issue that is not on the board. A hidden done item hides its own sub-issues too. Each toggle governs only its own level. An expanded parent whose sub-issues are all done and hidden says so ("All N sub-issues are done"). The progress bar still counts every sub-issue. Both toggles are remembered per mod copy (`localStorage`).
 
 ### 4.6 Issue detail view
 Priority: Must

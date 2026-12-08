@@ -75,7 +75,7 @@ export function IconButton({ id, icon, label, onClick, spinning = false }) {
 }
 
 // A small labelled toggle, from the approved epic #1 prototype (cac901d).
-export function TextButton({ id, icon, label, active = false, onClick }) {
+export function TextButton({ id, icon, label, tooltip, active = false, onClick }) {
   const t = theme();
   return h_flex()
     .id(id)
@@ -93,6 +93,7 @@ export function TextButton({ id, icon, label, active = false, onClick }) {
     .cursor_pointer()
     .hover((s) => s.bg(t.hover).text_color(t.foreground))
     .on_click((_e, cx) => onClick(cx))
+    .when(Boolean(tooltip), (el) => el.tooltip(tooltip))
     .when(Boolean(icon), (el) => el.child(Icon(icon, 12)))
     .child(label);
 }

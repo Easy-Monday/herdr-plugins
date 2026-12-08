@@ -66,13 +66,21 @@ export function buildTree(items) {
   return tree;
 }
 
+// A sub-issue is done when its Status is Done, or, off the board (no Status), when it is closed.
+export const subDone = (node) => node.status?.name === "Done" || (node.status == null && node.state === "CLOSED");
+
 // The rows on screen, depth first: Done top-level items only with showDone (a Done parent hides its
-// open sub-issues too, BRD §12); the children of expanded rows always, Done or not.
-export function visibleRows(tree, { showDone, expanded }) {
+// open sub-issues too, BRD §12). Under an expanded row, done sub-issues only with showDoneSub; a hidden
+// done sub-issue hides its own sub-issues too. A parent whose sub-issues are all hidden gets
+// { node, depth, allDone: count } instead (the approved epic #73 prototype, variant 1).
+export function visibleRows(tree, { showDone, showDoneSub = false, expanded }) {
   const rows = [];
   const add = (node, depth) => {
     rows.push({ node, depth });
-    if (expanded.has(node.key)) for (const child of node.children) add(child, depth + 1);
+    if (!expanded.has(node.key)) return;
+    const shown = node.children.filter((child) => showDoneSub || !subDone(child));
+    for (const child of shown) add(child, depth + 1);
+    if (node.children.length && !shown.length) rows.push({ node, depth: depth + 1, allDone: node.children.length });
   };
   for (const node of tree) if (showDone || node.status?.name !== "Done") add(node, 0);
   return rows;

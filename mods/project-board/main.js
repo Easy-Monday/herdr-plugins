@@ -146,6 +146,21 @@ function Row({ node, depth }, open, onToggle, onOpen) {
     );
 }
 
+// An expanded parent whose sub-issues are all done and hidden says so, instead of opening to nothing
+// (the approved epic #73 prototype, variant 1).
+function AllDoneLine({ node, depth, allDone }) {
+  const t = theme();
+  return h_flex()
+    .id(`all-done-${node.key}`)
+    .flex_none()
+    .h(24)
+    .pl(depth * 20 + 24)
+    .items_center()
+    .text_size(TEXT.caption)
+    .text_color(t.dim)
+    .child(allDone === 1 ? "Its one sub-issue is done" : `All ${allDone} sub-issues are done`);
+}
+
 // The linked boards of a repo, and the one board's items, as a screen state.
 async function findBoard(repo) {
   try {
@@ -169,6 +184,7 @@ export default class ProjectBoard extends View {
     // Body → body with images as links: render() runs on every redraw, so each body is scanned once (#52).
     this.linked = new Map();
     this.showDone = stored("show-done") === "on";
+    this.showDoneSub = stored("show-done-sub") === "on";
     this.screen = { kind: "loading" };
     this.loading = true;
     this.token = 0;
@@ -249,6 +265,12 @@ export default class ProjectBoard extends View {
     cx.notify();
   }
 
+  toggleDoneSub(cx) {
+    this.showDoneSub = !this.showDoneSub;
+    store("show-done-sub", this.showDoneSub ? "on" : "off");
+    cx.notify();
+  }
+
   // The detail on top of the trail; null shows the list.
   shown() {
     return this.trail[this.trail.length - 1] ?? null;
@@ -306,20 +328,18 @@ export default class ProjectBoard extends View {
     const s = this.screen;
     const tryAgain = Button({ id: "try-again", label: "Try again", primary: true, onClick: (cx) => this.load(cx) });
     const notice = NOTICES[s.kind]?.(s, tryAgain);
-    const showDone = TextButton({
-      id: "show-done",
-      icon: this.showDone ? "check" : null,
-      label: "Show done",
-      active: this.showDone,
-      onClick: (cx) => this.toggleDone(cx),
-    });
+    // From the approved epic #73 prototype (c406df5, variant 1): one toggle per level.
+    const doneToggles = [
+      TextButton({ id: "show-done", icon: this.showDone ? "check" : null, label: "Done items", tooltip: "Show done top-level items", active: this.showDone, onClick: (cx) => this.toggleDone(cx) }),
+      TextButton({ id: "show-done-sub", icon: this.showDoneSub ? "check" : null, label: "Done sub-issues", tooltip: "Show done sub-issues under expanded rows", active: this.showDoneSub, onClick: (cx) => this.toggleDoneSub(cx) }),
+    ];
     return Panel("project-board")
       .child(
         Header({
           title: s.kind === "board" ? s.title : "Project Board",
           subtitle: s.repo ?? s.folder,
           actions: [
-            ...(s.kind === "board" ? [showDone] : []),
+            ...(s.kind === "board" ? doneToggles : []),
             IconButton({ id: "refresh", icon: "refresh", label: "Refresh board", spinning: this.loading, onClick: (cx) => this.load(cx) }),
           ],
         }),
@@ -332,13 +352,13 @@ export default class ProjectBoard extends View {
   // The board's rows, or a notice when none show (wording from the approved epic #1 prototype).
   list({ repo, tree }) {
     const { expanded, scroll } = this.boards.get(repo);
-    const rows = visibleRows(tree, { showDone: this.showDone, expanded });
+    const rows = visibleRows(tree, { showDone: this.showDone, showDoneSub: this.showDoneSub, expanded });
     if (!rows.length)
       return Notice({
         id: "board-empty",
         icon: "board",
         title: tree.length ? "Everything on this board is done" : "This board has no items yet",
-        detail: tree.length ? "Turn on Show done to see finished items." : null,
+        detail: tree.length ? "Turn on Done items to see finished items." : null,
       });
     return v_flex()
       .id("board-list")
@@ -350,12 +370,14 @@ export default class ProjectBoard extends View {
       .py(4)
       .children(
         rows.map((row) =>
-          Row(
-            row,
-            expanded.has(row.node.key),
-            (cx) => this.toggle(row.node.key, cx),
-            (cx) => this.openDetail(row.node, cx),
-          ),
+          row.allDone
+            ? AllDoneLine(row)
+            : Row(
+                row,
+                expanded.has(row.node.key),
+                (cx) => this.toggle(row.node.key, cx),
+                (cx) => this.openDetail(row.node, cx),
+              ),
         ),
       );
   }

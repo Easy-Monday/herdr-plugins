@@ -2,10 +2,13 @@
 // From the approved epic #10 prototype (epic/10-prototype, a28afdf).
 // Bugs #52 and #49: one linear, index-based scan replaces the prototype's two regexes, which were
 // quadratic on crafted bodies (CWE-1333) and missed image forms. Code spans and fences stay as written.
+// Bug #78: the output is capped too (OUT_MAX), since a reused reference definition copies its URL each time.
 
 // shortcut: text past 65,536 characters (GitHub's limit for an issue or comment body, so only
 // non-GitHub input) is kept as written, images included; scan it too if longer bodies ever reach the panel.
 const MAX = 65_536;
+// Each reference to one definition copies its URL, so a crafted body could grow ~12,000× (CWE-405).
+const OUT_MAX = 4 * MAX;
 const LABEL_MAX = 999; // CommonMark's longest link label
 const WS = " \t\n\r\f";
 const PUNCT = "!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~";
@@ -214,6 +217,7 @@ function rewrite(s) {
 
   const out = [];
   let from = 0;
+  let size = 0;
   for (let i = 0; i < n; ) {
     if (code[i]) { i = code[i]; continue; }
     const c = s[i];
@@ -224,7 +228,10 @@ function rewrite(s) {
       : c === "<" && s.slice(i + 1, i + 4).toLowerCase() === "img" ? img(i)
       : null;
     if (m) {
-      out.push(s.slice(from, i), link(m.alt, m.url));
+      const l = link(m.alt, m.url);
+      size += i - from + l.length;
+      if (size > OUT_MAX) break; // past the budget the rest stays as written, so the output is at most OUT_MAX + n
+      out.push(s.slice(from, i), l);
       i = from = m.end;
     } else {
       i++;
